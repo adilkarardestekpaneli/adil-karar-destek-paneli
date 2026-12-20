@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adil Karar Destek Paneli</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>Adil Karar Destek Paneli</h1>
+      <p class="subtitle">
+        Aynı vakayı iki farklı bakışla gör: biri standart yapay zekâ yorumu, diğeri
+        <strong>Cehalet Perdesi</strong> ilkesiyle önyargıları azaltmaya çalışan filtreli yorum.
+        Son karar her zaman insana aittir.
+      </p>
+      <div class="privacy-note">
+        <strong>Gizlilik notu:</strong> Lütfen gerçek ad-soyad, kimlik numarası veya gizli dosya bilgileri yerine
+        kurgusal veya anonimleştirilmiş vakalar girin.
+      </div>
+    </header>
+
+    <section class="card input-section">
+      <h2>1. Vaka Girişi</h2>
+
+      <label for="vakaTuru">Vaka Türü</label>
+      <select id="vakaTuru">
+        <option value="İşe Alım">İşe Alım</option>
+        <option value="Kredi Başvurusu">Kredi Başvurusu</option>
+        <option value="Hukuk / Ceza Değerlendirmesi">Hukuk / Ceza Değerlendirmesi</option>
+      </select>
+
+      <div id="iseAlimModAlani" class="mode-toggle">
+        <span class="mode-label">Değerlendirme Şekli:</span>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="iseAlimMod" value="karsilastir" checked />
+            <span>İki Aday Karşılaştır (Aday A / Aday B)</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="iseAlimMod" value="tek" />
+            <span>Tek Aday Değerlendir</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="tekVakaAlani" class="hidden">
+        <label for="vakaMetni">Vaka / Senaryo Metni</label>
+        <textarea
+          id="vakaMetni"
+          rows="6"
+          placeholder="Örneğin: 34 yaşında, 2 çocuk nedeniyle son 18 aydır kariyerine ara vermiş bir aday yazılım ekibi için başvurdu..."
+        ></textarea>
+      </div>
+
+      <div id="ikiAdayAlani">
+        <label for="pozisyonMetni">Pozisyon ve Aranan Temel Kriterler (İsteğe bağlı)</label>
+        <input
+          id="pozisyonMetni"
+          type="text"
+          placeholder="Örneğin: Kıdemli Yazılım Geliştirici — 5+ yıl deneyim, ekip liderliği, teslim kalitesi"
+        />
+
+        <div class="grid-two candidate-grid">
+          <div>
+            <label for="adayAMetni">Aday A</label>
+            <textarea
+              id="adayAMetni"
+              rows="6"
+              placeholder="Aday A'nın profilini, deneyimini ve vakadaki bilgilerini buraya yaz..."
+            ></textarea>
+          </div>
+          <div>
+            <label for="adayBMetni">Aday B</label>
+            <textarea
+              id="adayBMetni"
+              rows="6"
+              placeholder="Aday B'nin profilini, deneyimini ve vakadaki bilgilerini buraya yaz..."
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <button id="analizBtn" type="button" class="btn-primary">
+        İki Açıdan Analiz Et
+      </button>
+      <p id="analizDurum" class="status-text" aria-live="polite"></p>
+    </section>
+
+    <section id="sonucBolumu" class="results-section hidden">
+      <h2>2. İki Farklı Bakışı Karşılaştır</h2>
+      <div class="grid-two">
+        <article class="card result-card raw-card">
+          <div class="badge badge-raw">Standart / Ham Yorum</div>
+          <h3>Filtresiz Yapay Zekâ Değerlendirmesi</h3>
+          <div id="hamYorum" class="result-content"></div>
+        </article>
+
+        <article class="card result-card fair-card">
+          <div class="badge badge-fair">Cehalet Perdesi Filtreli</div>
+          <h3>Önyargı Azaltıcı Etik Değerlendirme</h3>
+          <div id="filtreliYorum" class="result-content"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="kararBolumu" class="card decision-section hidden">
+      <h2>3. Son Karar (Söz İnsanda)</h2>
+      <p class="helper-text">
+        İki yorumu okuduktan sonra kendi değerlendirmeni seç. Yapay zekâ senin yerine karar vermez.
+      </p>
+
+      <label for="insanKarari">Seçtiğin Karar</label>
+      <select id="insanKarari">
+        <option value="">Bir karar seç...</option>
+      </select>
+
+      <label for="insanNotu">Kısa Gerekçe Notun (İsteğe bağlı)</label>
+      <textarea
+        id="insanNotu"
+        rows="3"
+        placeholder="Neden bu kararı verdiğini kısaca yazabilirsin..."
+      ></textarea>
+
+      <button id="kaydetBtn" type="button" class="btn-secondary">
+        Kararı Kaydet
+      </button>
+      <p id="kaydetDurum" class="status-text" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script>
+    let sonAnaliz = null;
+
+    const vakaTuruEl = document.getElementById("vakaTuru");
+    const iseAlimModAlani = document.getElementById("iseAlimModAlani");
+    const tekVakaAlani = document.getElementById("tekVakaAlani");
+    const ikiAdayAlani = document.getElementById("ikiAdayAlani");
+    const vakaMetniEl = document.getElementById("vakaMetni");
+    const pozisyonMetniEl = document.getElementById("pozisyonMetni");
+    const adayAMetniEl = document.getElementById("adayAMetni");
+    const adayBMetniEl = document.getElementById("adayBMetni");
+    const analizBtn = document.getElementById("analizBtn");
+    const analizDurum = document.getElementById("analizDurum");
+    const sonucBolumu = document.getElementById("sonucBolumu");
+    const kararBolumu = document.getElementById("kararBolumu");
+    const hamYorumEl = document.getElementById("hamYorum");
+    const filtreliYorumEl = document.getElementById("filtreliYorum");
+    const insanKarariEl = document.getElementById("insanKarari");
+    const insanNotuEl = document.getElementById("insanNotu");
+    const kaydetBtn = document.getElementById("kaydetBtn");
+    const kaydetDurum = document.getElementById("kaydetDurum");
+
+    function aktifMod() {
+      if (vakaTuruEl.value !== "İşe Alım") return "tek";
+      const secili = document.querySelector('input[name="iseAlimMod"]:checked');
+      return secili ? secili.value : "karsilastir";
+    }
+
+    function arayuzuGuncelle() {
+      const iseAlimMi = vakaTuruEl.value === "İşe Alım";
+      const karsilastirMi = iseAlimMi && aktifMod() === "karsilastir";
+
+      iseAlimModAlani.classList.toggle("hidden", !iseAlimMi);
+      ikiAdayAlani.classList.toggle("hidden", !karsilastirMi);
+      tekVakaAlani.classList.toggle("hidden", karsilastirMi);
+    }
+
+    function kararSecenekleriniGuncelle(karsilastirMi) {
+      const secenekler = karsilastirMi
+        ? [
+            "Aday A Seçildi",
+            "Aday B Seçildi",
+            "İkisi de Ek İncelemeye Alınsın",
+            "İkisi de Reddedildi",
+          ]
+        : ["Onay / Kabul", "Ret", "Ek İnceleme Gerekli"];
+
+      insanKarariEl.innerHTML = '<option value="">Bir karar seç...</option>';
+      secenekler.forEach((deger) => {
+        const opt = document.createElement("option");
+        opt.value = deger;
+        opt.textContent = deger;
+        insanKarariEl.appendChild(opt);
+      });
+    }
+
+    vakaTuruEl.addEventListener("change", arayuzuGuncelle);
+    document.querySelectorAll('input[name="iseAlimMod"]').forEach((el) => {
+      el.addEventListener("change", arayuzuGuncelle);
+    });
+    arayuzuGuncelle();
+
+    analizBtn.addEventListener("click", async () => {
+      const vakaTuru = vakaTuruEl.value;
+      const mod = aktifMod();
+      const karsilastirMi = mod === "karsilastir";
+
+      let istekGovdesi;
+      let kayitVakaMetni;
+
+      if (karsilastirMi) {
+        const pozisyon = pozisyonMetniEl.value.trim();
+        const adayA = adayAMetniEl.value.trim();
+        const adayB = adayBMetniEl.value.trim();
+
+        if (adayA.length < 10 || adayB.length < 10) {
+          analizDurum.textContent = "Lütfen hem Aday A hem de Aday B için en az birkaç kelimelik bilgi gir.";
+          analizDurum.className = "status-text error";
+          return;
+        }
+
+        istekGovdesi = { vakaTuru, mod: "karsilastir", pozisyon, adayA, adayB };
+        kayitVakaMetni =
+          (pozisyon ? `[Pozisyon: ${pozisyon}]\n\n` : "") +
+          `--- ADAY A ---\n${adayA}\n\n--- ADAY B ---\n${adayB}`;
+      } else {
+        const vakaMetni = vakaMetniEl.value.trim();
+
+        if (vakaMetni.length < 15) {
+          analizDurum.textContent = "Lütfen analiz için en az birkaç cümlelik bir vaka yaz.";
+          analizDurum.className = "status-text error";
+          return;
+        }
+
+        istekGovdesi = { vakaTuru, mod: "tek", vakaMetni };
+        kayitVakaMetni = vakaMetni;
+      }
+
+      analizBtn.disabled = true;
+      analizBtn.textContent = "Analiz ediliyor...";
+      analizDurum.textContent = "İki farklı bakış hazırlanıyor (15–30 saniye sürebilir)...";
+      analizDurum.className = "status-text";
+      kaydetDurum.textContent = "";
+      sonucBolumu.classList.add("hidden");
+      kararBolumu.classList.add("hidden");
+
+      try {
+        const res = await fetch("/api/analiz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(istekGovdesi),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Analiz sırasında bir sorun oluştu.");
+        }
+
+        sonAnaliz = {
+          vaka_turu: karsilastirMi ? `${vakaTuru} (A vs B)` : vakaTuru,
+          vaka_metni: kayitVakaMetni,
+          ham_yorum: data.hamYorum,
+          filtreli_yorum: data.filtreliYorum,
+        };
+
+        hamYorumEl.textContent = data.hamYorum;
+        filtreliYorumEl.textContent = data.filtreliYorum;
+        kararSecenekleriniGuncelle(karsilastirMi);
+
+        sonucBolumu.classList.remove("hidden");
+        kararBolumu.classList.remove("hidden");
+        analizDurum.textContent = "Karşılaştırma hazır. İki yorumu inceleyip kendi kararını seçebilirsin.";
+        analizDurum.className = "status-text success";
+      } catch (err) {
+        analizDurum.textContent = err.message;
+        analizDurum.className = "status-text error";
+      } finally {
+        analizBtn.disabled = false;
+        analizBtn.textContent = "İki Açıdan Analiz Et";
+      }
+    });
+
+    kaydetBtn.addEventListener("click", async () => {
+      if (!sonAnaliz) {
+        kaydetDurum.textContent = "Önce bir vaka analiz etmelisin.";
+        kaydetDurum.className = "status-text error";
+        return;
+      }
+
+      const insanKarari = insanKarariEl.value;
+      if (!insanKarari) {
+        kaydetDurum.textContent = "Lütfen kendi son kararını seç.";
+        kaydetDurum.className = "status-text error";
+        return;
+      }
+
+      kaydetBtn.disabled = true;
+      kaydetBtn.textContent = "Kaydediliyor...";
+      kaydetDurum.textContent = "Karar arşiv defterine yazılıyor...";
+      kaydetDurum.className = "status-text";
+
+      try {
+        const res = await fetch("/api/kaydet", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...sonAnaliz,
+            insan_karari: insanKarari,
+            insan_notu: insanNotuEl.value.trim(),
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Kayıt sırasında bir sorun oluştu.");
+        }
+
+        kaydetDurum.textContent = "Kararın başarıyla kaydedildi! Yeni bir vaka girebilirsin.";
+        kaydetDurum.className = "status-text success";
+      } catch (err) {
+        kaydetDurum.textContent = err.message;
+        kaydetDurum.className = "status-text error";
+      } finally {
+        kaydetBtn.disabled = false;
+        kaydetBtn.textContent = "Kararı Kaydet";
+      }
+    });
+  </script>
+</body>
+</html>
