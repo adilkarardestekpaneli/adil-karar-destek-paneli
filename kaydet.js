@@ -35,7 +35,6 @@ module.exports = async function handler(req, res) {
       headers: {
         "Content-Type": "application/json",
         apikey: supabaseServiceKey,
-        Authorization: `Bearer ${supabaseServiceKey}`,
         Prefer: "return=minimal",
       },
       body: JSON.stringify({
